@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "secret": {
+      "$id": {
+        ".write": "newData.parent().parent().child('secret').child($id).child('n').isString() && newData.parent().parent().child('secret').child($id).child('n').val() !== root.child('secret').child($id).child('n').val() && newData.parent().parent().child('secret').child($id).child('pin').isString() && newData.parent().parent().child('secret').child($id).child('pin').val().length >= 4 && ((root.child('secret').child($id).child('pin').exists() && newData.parent().parent().child('secret').child($id).child('proof').val() === root.child('secret').child($id).child('pin').val() + newData.parent().parent().child('secret').child($id).child('n').val()) || (!root.child('secret').child($id).child('pin').exists() && newData.parent().parent().child('secret').child($id).child('proof').val() === newData.parent().parent().child('secret').child($id).child('pin').val() + newData.parent().parent().child('secret').child($id).child('n').val()))"
+      }
+    },
+    "meta": {
+      ".read": true,
+      "$id": {
+        ".write": "newData.parent().parent().child('secret').child($id).child('n').isString() && newData.parent().parent().child('secret').child($id).child('n').val() !== root.child('secret').child($id).child('n').val() && newData.parent().parent().child('secret').child($id).child('pin').isString() && newData.parent().parent().child('secret').child($id).child('pin').val().length >= 4 && ((root.child('secret').child($id).child('pin').exists() && newData.parent().parent().child('secret').child($id).child('proof').val() === root.child('secret').child($id).child('pin').val() + newData.parent().parent().child('secret').child($id).child('n').val()) || (!root.child('secret').child($id).child('pin').exists() && newData.parent().parent().child('secret').child($id).child('proof').val() === newData.parent().parent().child('secret').child($id).child('pin').val() + newData.parent().parent().child('secret').child($id).child('n').val()))"
+      }
+    },
+    "data": {
+      "$id": {
+        ".read": true,
+        ".write": "newData.parent().parent().child('secret').child($id).child('n').isString() && newData.parent().parent().child('secret').child($id).child('n').val() !== root.child('secret').child($id).child('n').val() && newData.parent().parent().child('secret').child($id).child('pin').isString() && newData.parent().parent().child('secret').child($id).child('pin').val().length >= 4 && ((root.child('secret').child($id).child('pin').exists() && newData.parent().parent().child('secret').child($id).child('proof').val() === root.child('secret').child($id).child('pin').val() + newData.parent().parent().child('secret').child($id).child('n').val()) || (!root.child('secret').child($id).child('pin').exists() && newData.parent().parent().child('secret').child($id).child('proof').val() === newData.parent().parent().child('secret').child($id).child('pin').val() + newData.parent().parent().child('secret').child($id).child('n').val()))"
+      }
+    },
+    "photos": {
+      "$id": {
+        ".read": true,
+        ".write": "newData.parent().parent().child('secret').child($id).child('n').isString() && newData.parent().parent().child('secret').child($id).child('n').val() !== root.child('secret').child($id).child('n').val() && newData.parent().parent().child('secret').child($id).child('pin').isString() && newData.parent().parent().child('secret').child($id).child('pin').val().length >= 4 && ((root.child('secret').child($id).child('pin').exists() && newData.parent().parent().child('secret').child($id).child('proof').val() === root.child('secret').child($id).child('pin').val() + newData.parent().parent().child('secret').child($id).child('n').val()) || (!root.child('secret').child($id).child('pin').exists() && newData.parent().parent().child('secret').child($id).child('proof').val() === newData.parent().parent().child('secret').child($id).child('pin').val() + newData.parent().parent().child('secret').child($id).child('n').val()))"
+      }
+    }
+  }
+}

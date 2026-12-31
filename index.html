@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fishing Competitions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style id="app-style">
+/* Layout idea: the header is the lake. A deep-water band carries the name and the bobber; everything below the waterline is the weigh-in sheet. */
+:root {
+  --bg: #eef4f3;
+  --surface: #ffffff;
+  --ink: #0f2a30;
+  --muted: #51686d;
+  --line: #d5e0de;
+  --water: #0e6b78;
+  --on-water: #ffffff;
+  --water-soft: #dff0ee;
+  --deep: #0a323b;
+  --deep-2: #11606d;
+  --on-deep: #ecf7f5;
+  --on-deep-muted: #a6cdcf;
+  --bobber: #d93a22;
+  --on-bobber: #ffffff;
+  --gold: #a8740a;
+  --gold-soft: #fbf1d3;
+  --silver: #7f9399;
+  --bronze: #a9683a;
+  --shadow: 0 18px 40px -28px rgba(10, 50, 59, 0.55);
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #081518;
+    --surface: #0f2226;
+    --ink: #e6f1ef;
+    --muted: #8fa6a8;
+    --line: #21383d;
+    --water: #58c0c9;
+    --on-water: #04201f;
+    --water-soft: #143035;
+    --deep: #06252c;
+    --deep-2: #0c4450;
+    --bobber: #f2644b;
+    --on-bobber: #1d0703;
+    --gold: #e6b84a;
+    --gold-soft: #2b2714;
+    --silver: #9fb2b7;
+    --bronze: #cf8a58;
+    --shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.9);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #081518;
+  --surface: #0f2226;
+  --ink: #e6f1ef;
+  --muted: #8fa6a8;
+  --line: #21383d;
+  --water: #58c0c9;
+  --on-water: #04201f;
+  --water-soft: #143035;
+  --deep: #06252c;
+  --deep-2: #0c4450;
+  --bobber: #f2644b;
+  --on-bobber: #1d0703;
+  --gold: #e6b84a;
+  --gold-soft: #2b2714;
+  --silver: #9fb2b7;
+  --bronze: #cf8a58;
+  --shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.9);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; line-height: 1.05; letter-spacing: -0.02em; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.7rem); font-weight: 800; overflow-wrap: anywhere; }
+h2 { font-size: 1.35rem; font-weight: 700; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 0.875rem; }
+.num { font-variant-numeric: tabular-nums; }
+.inner { max-width: 1120px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+
+/* ---- the lake ---- */
+.hero { position: relative; overflow: hidden; color: var(--on-deep); background: radial-gradient(120% 90% at 85% 10%, var(--deep-2) 0%, var(--deep) 62%); }
+.hero .inner { position: relative; z-index: 1; padding-top: 18px; padding-bottom: 76px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--on-deep); text-decoration: none; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; }
+.brand svg { width: 26px; height: 26px; flex: none; }
+.navlink { color: var(--on-deep); text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 7px 14px; border-radius: 999px; background: rgba(236, 247, 245, 0.12); }
+.navlink:hover { background: rgba(236, 247, 245, 0.22); }
+.hero-body { display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: flex-end; justify-content: space-between; margin-top: 44px; max-width: 760px; }
+.hero-body .lede { font-size: 1.15rem; color: var(--on-deep-muted); max-width: 34rem; margin-top: 12px; }
+.hero-body .meta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 14px; color: var(--on-deep-muted); }
+.hero-body .meta .muted { color: var(--on-deep-muted); }
+.totals { display: flex; gap: 10px; }
+.totals div { background: rgba(236, 247, 245, 0.1); border: 1px solid rgba(236, 247, 245, 0.18); border-radius: 12px; padding: 10px 16px; min-width: 104px; }
+.totals b { display: block; font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; line-height: 1; }
+.totals span { font-size: 0.85rem; color: var(--on-deep-muted); }
+.art { position: absolute; right: max(12px, calc(50% - 560px)); top: 0; height: 100%; width: 380px; max-width: 46%; pointer-events: none; }
+.art .bob { animation: bob 4.5s ease-in-out infinite; transform-origin: center; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .art .bob { animation: none; } }
+.wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 44px; display: block; color: var(--bg); }
+@media (max-width: 720px) { .art { opacity: 0.35; max-width: 70%; } .hero-body { margin-top: 30px; } }
+
+.pill { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 0.85rem; padding: 3px 11px; border-radius: 999px; background: var(--water-soft); color: var(--water); }
+.pill.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--bobber); box-shadow: 0 0 0 3px rgba(217, 58, 34, 0.22); }
+.pill.ended { background: var(--gold-soft); color: var(--gold); }
+.hero .pill { background: rgba(236, 247, 245, 0.14); color: var(--on-deep); }
+.hero .pill.ended { color: #f6d77d; }
+
+/* ---- below the waterline ---- */
+.wrap { max-width: 1120px; margin: -34px auto 0; padding: 0 20px 40px; display: flex; flex-direction: column; gap: 22px; position: relative; z-index: 2; }
+.notice { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--water); padding: 12px 16px; border-radius: 10px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; box-shadow: var(--shadow); }
+
+.winner { background: linear-gradient(135deg, var(--gold-soft), var(--surface) 70%); border: 1px solid var(--gold); border-radius: 18px; padding: 26px 28px; position: relative; overflow: hidden; box-shadow: var(--shadow); }
+.winner .eyebrow { font-weight: 700; color: var(--gold); font-size: 1rem; max-width: calc(100% - 120px); }
+.winner .name { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; font-size: clamp(2.6rem, 9vw, 4.8rem); line-height: 0.98; margin: 6px 0 10px; overflow-wrap: anywhere; max-width: calc(100% - 120px); }
+.winner .detail { font-size: 1.1rem; }
+.winner .podium { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.winner canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.winner > *:not(canvas) { position: relative; }
+.winner > svg.trophy { position: absolute; right: 22px; top: 22px; width: 96px; height: 96px; color: var(--gold); }
+@media (max-width: 560px) { .winner > svg.trophy { width: 60px; height: 60px; } .winner .name, .winner .eyebrow { max-width: calc(100% - 70px); } }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 16px; min-width: 0; box-shadow: var(--shadow); }
+.stack .panel { box-shadow: none; padding: 18px; border-radius: 14px; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+
+.board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.board li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.board li:first-child { border-top: 0; }
+.rank { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; line-height: 1; color: var(--muted); text-align: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--bg); }
+.board li:nth-child(1):not(.none) .rank { background: var(--gold); color: var(--surface); }
+.board li:nth-child(2):not(.none) .rank { background: var(--silver); color: var(--surface); }
+.board li:nth-child(3):not(.none) .rank { background: var(--bronze); color: var(--surface); }
+.who { min-width: 0; }
+.who .n { font-weight: 700; font-size: 1.08rem; overflow-wrap: anywhere; }
+.score { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; font-size: 1.9rem; line-height: 1; text-align: right; white-space: nowrap; }
+.board li.lead .score { font-size: 2.4rem; }
+.score small { font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; letter-spacing: 0; color: var(--muted); margin-left: 4px; }
+.bar { grid-column: 2 / 4; height: 8px; background: var(--water-soft); border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--deep-2), var(--water)); border-radius: 4px; }
+.board li.none .score { color: var(--muted); }
+.rm { background: none; border: 0; color: var(--muted); font: inherit; font-size: 0.82rem; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; padding: 0; align-self: flex-start; }
+.rm:hover { color: var(--bobber); }
+
+form { display: flex; flex-direction: column; gap: 12px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+label { display: flex; flex-direction: column; gap: 5px; font-size: 0.88rem; font-weight: 600; color: var(--muted); min-width: 0; }
+input, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0; }
+input:hover, select:hover { border-color: var(--water); }
+input[type="file"] { padding: 8px; }
+.btn { font-family: var(--font-body); font-weight: 700; font-size: 1rem; border-radius: 10px; padding: 11px 18px; cursor: pointer; border: 1.5px solid var(--water); background: var(--water); color: var(--on-water); text-align: center; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--water); }
+.btn.ghost:hover { background: var(--water-soft); filter: none; }
+.btn.stop { background: var(--bobber); border-color: var(--bobber); color: var(--on-bobber); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+a.btn { text-decoration: none; display: inline-block; }
+:focus-visible { outline: 3px solid var(--bobber); outline-offset: 2px; }
+.err { color: var(--bobber); font-size: 0.875rem; font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.stat { display: flex; flex-direction: column; gap: 2px; background: var(--bg); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.stat .k { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+.stat b { font-family: var(--font-display); font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--water); }
+.stat .n { font-weight: 700; overflow-wrap: anywhere; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.photos figure { margin: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
+.thumb { padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--bg); cursor: zoom-in; width: 100%; aspect-ratio: 4 / 3; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+dialog.photo { max-width: min(900px, calc(100vw - 32px)); padding: 12px; }
+dialog.photo img { max-width: 100%; max-height: 75vh; display: block; margin: 0 auto; border-radius: 8px; }
+.past { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.past li { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.past .actions { align-items: center; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 520px; }
+th, td { text-align: left; padding: 10px 10px; border-top: 1px solid var(--line); }
+th { font-size: 0.85rem; color: var(--muted); border-top: 0; font-weight: 600; }
+td.r, th.r { text-align: right; }
+
+dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); padding: 24px; max-width: min(440px, calc(100vw - 32px)); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(6, 26, 31, 0.6); }
+dialog h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+dialog .actions { margin-top: 18px; justify-content: flex-end; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 999px; max-width: calc(100vw - 32px); font-weight: 600; z-index: 10; }
+.foot { max-width: 1120px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: 0.875rem; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script id="app">
+(function () {
+  'use strict';
+
+  /* ---------- SETUP: paste your Firebase Realtime Database URL between the quotes ---------- */
+  var DATABASE_URL = 'https://fishing-competition-5473e-default-rtdb.firebaseio.com';
+
+  var RULES = {
+    heaviest: { label: 'Heaviest single fish', unit: 'lb', needs: 'w' },
+    total: { label: 'Total weight', unit: 'lb', needs: 'w' },
+    longest: { label: 'Longest fish', unit: 'in', needs: 'l' },
+    count: { label: 'Most fish caught', unit: 'fish', needs: null }
+  };
+
+  var DB = DATABASE_URL.trim().replace(/\/+$/, '');
+  var MAX_PHOTOS = 20;
+  function blank(id) { return { id: id, rev: 0, created: 0, name: 'Fishing Competition', rule: 'heaviest', ended: null, contestants: [], catches: [] }; }
+  var cid = null;        // id of the contest on screen; null on the home page
+  var state = blank(null);
+  var list = [];         // every contest, for the home page
+  var photosBy = {};     // photos, by contest id
+  var lastJson = null, loaded = false, offline = false, missing = false, seenRev = null, busy = '';
+  var pin = null, pinError = '';   // PIN of the contest on screen, once entered on this device
+  var root = document.getElementById('root');
+  var formError = { contestant: '', fish: '', create: '' };
+
+  /* ---------- helpers ---------- */
+  function h(tag, attrs, kids) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else if (k === 'value') el.value = v;
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, v);
+    });
+    (kids || []).forEach(function (c) {
+      if (c == null || c === false) return;
+      el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return el;
+  }
+  function art(markup) { var t = document.createElement('div'); t.innerHTML = markup; return t.firstElementChild; }   // fixed drawings only, never user text
+  var ICON = '<svg viewBox="0 0 26 26" aria-hidden="true"><line x1="13" y1="1" x2="13" y2="7" stroke="#ecf7f5" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="15" r="9" fill="#ecf7f5"/><path d="M4 15a9 9 0 0 1 18 0z" fill="#e2432b"/></svg>';
+  var LAKE = '<svg class="art" viewBox="0 0 380 320" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">' +
+    '<g fill="none" stroke="#a6cdcf" stroke-linecap="round">' +
+    '<ellipse cx="250" cy="150" rx="46" ry="9" stroke-width="2" opacity="0.75"/>' +
+    '<ellipse cx="250" cy="150" rx="86" ry="17" stroke-width="1.6" opacity="0.45"/>' +
+    '<ellipse cx="250" cy="150" rx="128" ry="26" stroke-width="1.2" opacity="0.22"/>' +
+    '<path d="M250 108C258 70 300 30 372 -6" stroke="#ecf7f5" stroke-width="1.4" opacity="0.7"/></g>' +
+    '<g class="bob"><line x1="250" y1="106" x2="250" y2="122" stroke="#ecf7f5" stroke-width="4" stroke-linecap="round"/>' +
+    '<circle cx="250" cy="140" r="21" fill="#f4faf9"/><path d="M229 140a21 21 0 0 1 42 0z" fill="#e2432b"/>' +
+    '<path d="M236 131a16 16 0 0 1 10-9" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.6"/></g>' +
+    '<path d="M204 150a46 9 0 0 0 92 0" fill="none" stroke="#a6cdcf" stroke-width="2" opacity="0.9"/>' +
+    '<g fill="#ecf7f5" opacity="0.2"><path d="M96 236c22-20 62-22 92-2-30 20-70 18-92 2z"/><path d="M100 236l-26-16v32z"/></g>' +
+    '<circle cx="168" cy="232" r="2.4" fill="#0a323b" opacity="0.7"/>' +
+    '<g fill="#ecf7f5" opacity="0.12"><path d="M252 276c14-12 38-13 56-1-18 12-42 11-56 1z"/><path d="M254 276l-16-10v20z"/></g>' +
+    '<g fill="none" stroke="#a6cdcf" opacity="0.5"><circle cx="206" cy="204" r="4"/><circle cx="216" cy="186" r="2.5"/><circle cx="200" cy="176" r="1.6"/></g></svg>';
+  var WAVE = '<svg class="wave" viewBox="0 0 1200 44" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 24C150 4 300 42 450 24S750 4 900 24s225 16 300-4v24H0z"/></svg>';
+  var TROPHY = '<svg class="trophy" viewBox="0 0 96 96" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 14h36v20a18 18 0 0 1-36 0z" fill="currentColor" fill-opacity="0.18"/><path d="M30 20H16c0 14 6 22 16 24M66 20h14c0 14-6 22-16 24"/><path d="M48 52v16M34 82h28M40 82c0-8 3-14 8-14s8 6 8 14"/></g></svg>';
+  function viewHero(body) {
+    return h('header', { class: 'hero' }, [
+      art(LAKE),
+      h('div', { class: 'inner' }, [
+        h('div', { class: 'topbar' }, [
+          h('a', { class: 'brand', href: '#' }, [art(ICON), 'Fishing Competitions']),
+          cid ? h('a', { class: 'navlink', href: '#', text: 'All contests' }) : null
+        ]),
+        body
+      ]),
+      art(WAVE)
+    ]);
+  }
+  function trimNum(n, d) { return String(parseFloat(n.toFixed(d))); }
+  function fmt(v, unit) {
+    if (unit === 'fish') return String(v);
+    return unit === 'lb' ? v.toFixed(2) : trimNum(v, 2);
+  }
+  function fmtFull(v, unit) { return fmt(v, unit) + ' ' + unit; }
+  function timeOf(t) {
+    try { return new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+    catch (e) { return ''; }
+  }
+  function nameOf(cid) {
+    for (var i = 0; i < state.contestants.length; i++) if (state.contestants[i].id === cid) return state.contestants[i].name;
+    return 'Unknown';
+  }
+  function remember(k, v) { try { sessionStorage.setItem('fc-' + k, v); } catch (e) {} }
+  function recall(k) { try { return sessionStorage.getItem('fc-' + k); } catch (e) { return null; } }
+
+  /* ---------- scoring ---------- */
+  function standings(s) {
+    var rule = s.rule;
+    var rows = s.contestants.map(function (c) {
+      var mine = s.catches.filter(function (x) { return x.cid === c.id; });
+      var total = 0, best = null, longest = null, last = 0;
+      mine.forEach(function (x) {
+        total += x.w || 0;
+        if (x.w && (!best || x.w > best.w || (x.w === best.w && x.t < best.t))) best = x;
+        if (x.l && (!longest || x.l > longest.l || (x.l === longest.l && x.t < longest.t))) longest = x;
+        if (x.t > last) last = x.t;
+      });
+      var score = 0, tie = Infinity, key = null;
+      if (rule === 'heaviest' && best) { score = best.w; tie = best.t; key = best; }
+      if (rule === 'longest' && longest) { score = longest.l; tie = longest.t; key = longest; }
+      if (rule === 'total' && total > 0) { score = total; tie = last; }
+      if (rule === 'count' && mine.length) { score = mine.length; tie = last; }
+      return { c: c, count: mine.length, total: total, best: best, longest: longest, score: score, tie: tie, key: key };
+    });
+    rows.sort(function (a, b) {
+      return (b.score - a.score) || (a.tie - b.tie) || a.c.name.localeCompare(b.c.name);
+    });
+    return rows;
+  }
+  function scoreLine(r) {
+    var unit = RULES[state.rule].unit;
+    if (state.rule === 'heaviest' || state.rule === 'longest') return fmtFull(r.score, unit) + ' ' + r.key.species.toLowerCase();
+    if (state.rule === 'total') return fmtFull(r.score, unit) + ' across ' + r.count + (r.count === 1 ? ' fish' : ' fish');
+    return r.score + (r.score === 1 ? ' fish' : ' fish') + ' caught';
+  }
+
+  /* ---------- saving ---------- */
+  function newId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function one(k, v) { var o = {}; o[k] = v; return o; }
+  function fromServer(id, m, d) {
+    m = m || {}; d = d || {};
+    var cs = d.contestants || {}, fs = d.catches || {};
+    return {
+      id: id,
+      rev: m.extraRev || 0,
+      created: +m.createdAt || 0,
+      name: typeof m.name === 'string' && m.name ? m.name : 'Fishing Competition',
+      rule: RULES[m.rule] ? m.rule : 'heaviest',
+      ended: m.endedAt ? { at: m.endedAt } : null,
+      contestants: Object.keys(cs).map(function (k) { return { id: k, name: String((cs[k] && cs[k].name) || 'Unnamed') }; }),
+      catches: Object.keys(fs).map(function (k) {
+        var x = fs[k] || {};
+        return { id: k, cid: x.cid, species: String(x.species || 'Unspecified'), w: +x.w > 0 ? +x.w : null, l: +x.l > 0 ? +x.l : null, t: +x.t || 0 };
+      })
+    };
+  }
+  function getJson(path) {
+    return fetch(DB + '/' + path + '.json').then(function (r) {
+      if (!r.ok) throw new Error('read ' + r.status);
+      return r.text();
+    });
+  }
+  function refresh() {
+    if (!DB) return Promise.resolve();
+    var id = cid;
+    var req = id ? Promise.all([getJson('meta/' + id), getJson('data/' + id)]) : Promise.all([getJson('meta')]);
+    return req.then(function (parts) {
+      if (id !== cid) return;   // the visitor moved to another page meanwhile
+      var txt = parts.join('\n');
+      var changed = txt !== lastJson || !loaded || offline;
+      lastJson = txt; loaded = true; offline = false;
+      if (!changed) return;
+      if (!id) {
+        var all = JSON.parse(parts[0]) || {};
+        list = Object.keys(all).filter(function (k) { return all[k] && typeof all[k].name === 'string' && all[k].name; })
+          .map(function (k) { return fromServer(k, all[k], null); })
+          .sort(function (a, b) { return (!!a.ended - !!b.ended) || (b.created - a.created); });
+        render();
+        return;
+      }
+      var m = JSON.parse(parts[0]);
+      missing = !m || !m.name;
+      var next = fromServer(id, m, JSON.parse(parts[1]));
+      if ((next.ended && next.ended.at) !== (state.ended && state.ended.at)) confettiDone = false;
+      state = next;
+      render();
+      if (next.rev !== seenRev) { seenRev = next.rev; loadPhotos(id).then(render); }
+    }).catch(function () { if (id === cid && !offline) { offline = true; render(); } });
+  }
+  function loadPhotos(id) {
+    return getJson('photos/' + id).then(function (txt) {
+      var d = JSON.parse(txt) || {};
+      photosBy[id] = Object.keys(d).map(function (k) { return { id: k, d: String((d[k] && d[k].d) || ''), t: +(d[k] && d[k].t) || 0 }; })
+        .filter(function (p) { return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.d); })
+        .sort(function (a, b) { return a.t - b.t; });
+    }).catch(function () {});
+  }
+  function lock() { try { localStorage.removeItem('fc-pin-' + cid); } catch (e) {} pin = null; }
+  function pathFor(id, k) {
+    if (k.charAt(0) === '/') return k.slice(1);                                   // already a full path
+    if (k.indexOf('meta/') === 0) return 'meta/' + id + '/' + k.slice(5);         // name, scoring, ended
+    if (k.indexOf('photos/') === 0) return k;                                     // photos/<contest>/<photo>
+    return 'data/' + id + '/' + k;                                                // contestants and catches
+  }
+  // Every save proves knowledge of the contest PIN; the database rules check it.
+  function send(id, updates, newPin) {
+    var n = newId('n');
+    var body = {};
+    body['secret/' + id + '/n'] = n;
+    body['secret/' + id + '/proof'] = pin + n;
+    if (newPin) body['secret/' + id + '/pin'] = newPin;
+    Object.keys(updates).forEach(function (k) { body[pathFor(id, k)] = updates[k]; });
+    return fetch(DB + '/.json', { method: 'PATCH', body: JSON.stringify(body) }).then(function (r) { return r.status; });
+  }
+  function denied(st) { return st === 401 || st === 403; }
+  function push(updates, newPin) {
+    return send(cid, updates, newPin).then(function (st) {
+      if (denied(st)) { lock(); pinError = 'That PIN is no longer accepted. Enter the current one.'; render(); return false; }
+      if (st < 200 || st > 299) throw new Error('write ' + st);
+      return refresh().then(function () { return true; });
+    }).catch(function () { toast('That change was not saved. Check your connection and try again.'); return false; });
+  }
+  function clearInputs(ids) { ids.forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; }); }
+  function unlock(e) {
+    e.preventDefault();
+    var v = document.getElementById('pin-input').value.trim();
+    if (!v) { pinError = 'Enter the PIN.'; return render(); }
+    var id = cid;
+    pin = v; pinError = '';
+    send(id, {}).then(function (st) {
+      if (id !== cid) return;
+      if (denied(st)) { pin = null; pinError = 'That PIN was not accepted.'; }
+      else if (st < 200 || st > 299) throw new Error('check ' + st);
+      else { try { localStorage.setItem('fc-pin-' + id, v); } catch (err) {} }
+      clearInputs(['pin-input']);
+      render();
+    }).catch(function () { pin = null; toast('Could not check the PIN. Check your connection and try again.'); render(); });
+  }
+  function createContest(e) {
+    e.preventDefault();
+    var name = document.getElementById('new-name').value.trim().replace(/\s+/g, ' ').slice(0, 60);
+    var rule = document.getElementById('new-rule').value;
+    var p = document.getElementById('new-pin').value.trim();
+    if (!name) { formError.create = 'Give the contest a name.'; return render(); }
+    if (p.length < 4) { formError.create = 'Choose a PIN with at least 4 characters.'; return render(); }
+    formError.create = '';
+    render();
+    var id = newId('c');
+    pin = p;
+    send(id, { 'meta/name': name, 'meta/rule': RULES[rule] ? rule : 'heaviest', 'meta/createdAt': Date.now() }, p).then(function (st) {
+      pin = null;
+      if (st < 200 || st > 299) throw new Error('create ' + st);
+      try { localStorage.setItem('fc-pin-' + id, p); } catch (err) {}
+      clearInputs(['new-name', 'new-pin']);
+      location.hash = '#c-' + id;
+    }).catch(function () { pin = null; toast('The contest was not created. Check your connection and try again.'); });
+  }
+  function removeContest() {
+    ask('Delete ' + state.name + '?', 'Its results and photos are removed for everyone. This cannot be undone.', 'Delete', true, function () {
+      var id = cid, up = {};
+      up['/meta/' + id] = null; up['/data/' + id] = null; up['/photos/' + id] = null;
+      push(up).then(function (ok) { if (ok) { lock(); location.hash = '#'; } });
+    });
+  }
+  function route() {
+    var m = /^#c-([A-Za-z0-9]+)$/.exec(location.hash);
+    cid = m ? m[1] : null;
+    state = blank(cid);
+    lastJson = null; loaded = false; missing = false; seenRev = null; busy = '';
+    pinError = ''; formError = { contestant: '', fish: '', create: '' };
+    pin = null;
+    if (cid) { try { pin = localStorage.getItem('fc-pin-' + cid); } catch (e) {} }
+    confettiDone = false;
+    render();
+    refresh();
+    try { window.scrollTo(0, 0); } catch (e2) {}
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var old = document.querySelector('.toast');
+    if (old) old.remove();
+    var t = h('div', { class: 'toast', role: 'status', text: msg });
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.remove(); }, 5000);
+  }
+  function ask(title, body, okLabel, stop, onOk) {
+    var d = h('dialog', null, [
+      h('h3', { text: title }),
+      h('p', { text: body }),
+      h('div', { class: 'actions' }, [
+        h('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: function () { d.close(); } }),
+        h('button', { class: 'btn' + (stop ? ' stop' : ''), type: 'button', text: okLabel, onclick: function () { d.close(); onOk(); } })
+      ])
+    ]);
+    d.addEventListener('close', function () { d.remove(); });
+    document.body.appendChild(d);
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+
+  /* ---------- actions ---------- */
+  function addContestant(e) {
+    e.preventDefault();
+    var input = document.getElementById('contestant-name');
+    var name = input.value.trim().replace(/\s+/g, ' ');
+    if (!name) { formError.contestant = 'Enter a name.'; return render(); }
+    var dup = state.contestants.some(function (c) { return c.name.toLowerCase() === name.toLowerCase(); });
+    if (dup) { formError.contestant = name + ' is already entered.'; return render(); }
+    formError.contestant = '';
+    render();
+    push(one('contestants/' + newId('p'), { name: name.slice(0, 60), t: Date.now() })).then(function (ok) { if (ok) clearInputs(['contestant-name']); });
+  }
+  function addCatch(e) {
+    e.preventDefault();
+    var cid = document.getElementById('catch-contestant').value;
+    var species = document.getElementById('catch-species').value.trim().slice(0, 40) || 'Unspecified';
+    var w = parseFloat(document.getElementById('catch-weight').value);
+    var l = parseFloat(document.getElementById('catch-length').value);
+    var needs = RULES[state.rule].needs;
+    w = w > 0 ? Math.round(w * 100) / 100 : null;
+    l = l > 0 ? Math.round(l * 100) / 100 : null;
+    if (!cid) { formError.fish = 'Choose a contestant.'; return render(); }
+    if (needs && !w && !l) { formError.fish = 'Enter a weight, a length, or both.'; return render(); }
+    formError.fish = '';
+    remember('cid', String(cid));
+    render();
+    push(one('catches/' + newId('f'), { cid: cid, species: species, w: w, l: l, t: Date.now() })).then(function (ok) { if (ok) clearInputs(['catch-species', 'catch-weight', 'catch-length']); });
+  }
+  function removeContestant(c) {
+    var n = state.catches.filter(function (x) { return x.cid === c.id; }).length;
+    ask('Remove ' + c.name + '?', n ? 'Their ' + n + ' logged ' + (n === 1 ? 'catch' : 'catches') + ' will be removed too.' : 'They have no catches logged.', 'Remove', true, function () {
+      var up = one('contestants/' + c.id, null);
+      state.catches.forEach(function (x) { if (x.cid === c.id) up['catches/' + x.id] = null; });
+      push(up);
+    });
+  }
+  function removeCatch(x) {
+    ask('Delete this catch?', nameOf(x.cid) + ', ' + x.species + (x.w ? ', ' + fmtFull(x.w, 'lb') : '') + '.', 'Delete', true, function () {
+      push(one('catches/' + x.id, null));
+    });
+  }
+  function viewPinForm() {
+    var input = h('input', { id: 'set-pin', type: 'text', autocomplete: 'off', maxlength: '40', placeholder: 'New PIN' });
+    return h('form', { onsubmit: function (e) {
+      e.preventDefault();
+      var v = input.value.trim(), id = cid;
+      if (v.length < 4) { toast('Use at least 4 characters for the PIN.'); return; }
+      push({}, v).then(function (ok) {
+        if (!ok || id !== cid) return;
+        pin = v;
+        try { localStorage.setItem('fc-pin-' + id, v); } catch (err) {}
+        clearInputs(['set-pin']);
+        toast('The PIN is now ' + v + '. The old one has stopped working.');
+      });
+    } }, [
+      h('label', { for: 'set-pin' }, ['Change the contest PIN', input]),
+      h('button', { class: 'btn ghost', type: 'submit', text: 'Set PIN' })
+    ]);
+  }
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, 1200 / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * k));
+        c.height = Math.max(1, Math.round(img.height * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('image')); };
+      img.src = url;
+    });
+  }
+  function addPhotos(files, id, have) {
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return;
+    if (have + list.length > MAX_PHOTOS) { toast('A contest holds up to ' + MAX_PHOTOS + ' photos. Delete some or choose fewer.'); return; }
+    busy = 'Uploading ' + list.length + (list.length === 1 ? ' photo' : ' photos') + '. Keep this page open.';
+    render();
+    var failed = 0;
+    list.reduce(function (chain, f, i) {
+      return chain.then(function () { return shrink(f); }).then(function (d) {
+        var up = { 'meta/extraRev': Date.now() };
+        up['photos/' + id + '/' + newId('i')] = { d: d, t: Date.now() + i };
+        return push(up);
+      }).then(function (ok) { if (ok === false) failed++; }, function () { failed++; });
+    }, Promise.resolve()).then(function () {
+      busy = '';
+      if (failed) toast(failed + (failed === 1 ? ' photo was' : ' photos were') + ' not uploaded. Use JPEG or PNG files and try again.');
+      loadPhotos(id).then(render);
+    });
+  }
+  function removePhoto(id, p) {
+    ask('Delete this photo?', 'It is removed for everyone.', 'Delete', true, function () {
+      var up = { 'meta/extraRev': Date.now() };
+      up['photos/' + id + '/' + p.id] = null;
+      push(up).then(function () { return loadPhotos(id); }).then(render);
+    });
+  }
+  function openPhoto(p) {
+    var d = h('dialog', { class: 'photo' }, [
+      h('img', { src: p.d, alt: 'Contest photo' }),
+      h('div', { class: 'actions' }, [h('button', { class: 'btn ghost', type: 'button', text: 'Close', onclick: function () { d.close(); } })])
+    ]);
+    d.addEventListener('close', function () { d.remove(); });
+    document.body.appendChild(d);
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  function endCompetition() {
+    var top = standings(state)[0];
+    var body = top && top.score > 0
+      ? 'Entries will lock and ' + top.c.name + ' will be announced as the winner to everyone viewing this page.'
+      : 'No catches are logged yet, so no winner will be announced. Entries will lock.';
+    ask('End the competition?', body, 'End and announce', true, function () {
+      confettiDone = false;
+      push({ 'meta/endedAt': Date.now() });
+    });
+  }
+
+  /* ---------- views ---------- */
+  function viewMasthead() {
+    var ended = !!state.ended;
+    return h('div', { class: 'hero-body' }, [
+      h('div', null, [
+        h('h1', { text: state.name }),
+        h('div', { class: 'meta' }, [
+          h('span', { class: 'pill ' + (ended ? 'ended' : 'live'), text: ended ? 'Final' : 'Live' }),
+          h('span', { class: 'muted', text: 'Scored by ' + RULES[state.rule].label.toLowerCase() })
+        ])
+      ]),
+      h('div', { class: 'totals num' }, [
+        h('div', null, [h('b', { text: String(state.contestants.length) }), h('span', { text: 'Contestants' })]),
+        h('div', null, [h('b', { text: String(state.catches.length) }), h('span', { text: 'Catches' })])
+      ])
+    ]);
+  }
+  function viewWinner(rows) {
+    var top = rows[0];
+    if (!top || top.score <= 0) {
+      return h('section', { class: 'winner' }, [
+        h('div', { class: 'eyebrow', text: 'Competition ended' }),
+        h('p', { class: 'detail', text: 'No catches were logged, so there is no winner.' })
+      ]);
+    }
+    var places = rows.slice(1, 3).filter(function (r) { return r.score > 0; });
+    var labels = ['2nd', '3rd'];
+    return h('section', { class: 'winner', 'aria-live': 'polite' }, [
+      h('canvas', { id: 'confetti', 'aria-hidden': 'true' }),
+      art(TROPHY),
+      h('div', { class: 'eyebrow', text: 'Winner of ' + state.name }),
+      h('div', { class: 'name', text: top.c.name }),
+      h('p', { class: 'detail num', text: 'Won with ' + scoreLine(top) + '.' }),
+      places.length ? h('div', { class: 'podium num' }, places.map(function (r, i) {
+        return h('span', null, [h('b', { text: labels[i] + ' ' }), r.c.name + ', ' + fmtFull(r.score, RULES[state.rule].unit)]);
+      })) : null
+    ]);
+  }
+  function viewStats(rows) {
+    if (!state.catches.length) return null;
+    var heavy = null, lng = null, first = null, max = 0;
+    state.catches.forEach(function (x) {
+      if (x.w && (!heavy || x.w > heavy.w || (x.w === heavy.w && x.t < heavy.t))) heavy = x;
+      if (x.l && (!lng || x.l > lng.l || (x.l === lng.l && x.t < lng.t))) lng = x;
+      if (!first || x.t < first.t) first = x;
+    });
+    rows.forEach(function (r) { if (r.count > max) max = r.count; });
+    var names = rows.filter(function (r) { return r.count === max; }).map(function (r) { return r.c.name; }).join(', ');
+    function tile(label, big, who, note) {
+      return h('div', { class: 'stat' }, [h('span', { class: 'k', text: label }), h('b', { class: 'num', text: big }), h('span', { class: 'n', text: who }), h('span', { class: 'small muted num', text: note })]);
+    }
+    var tiles = [];
+    if (heavy) tiles.push(tile('Largest fish', fmtFull(heavy.w, 'lb'), nameOf(heavy.cid), heavy.species + (heavy.l ? ', ' + fmtFull(heavy.l, 'in') : '')));
+    if (lng) tiles.push(tile(heavy ? 'Longest fish' : 'Largest fish', fmtFull(lng.l, 'in'), nameOf(lng.cid), lng.species + (lng.w ? ', ' + fmtFull(lng.w, 'lb') : '')));
+    tiles.push(tile('Most fish', String(max), names, 'fish caught'));
+    tiles.push(tile('First fish', timeOf(first.t), nameOf(first.cid), [first.species, first.w ? fmtFull(first.w, 'lb') : null, first.l ? fmtFull(first.l, 'in') : null].filter(Boolean).join(', ')));
+    return h('section', { class: 'panel' }, [h('h2', { text: 'Contest statistics' }), h('div', { class: 'stats' }, tiles)]);
+  }
+  function viewBoard(rows) {
+    var unit = RULES[state.rule].unit;
+    var max = rows.length ? rows[0].score : 0;
+    var locked = !!state.ended || !pin;
+    var list = h('ol', { class: 'board' }, rows.map(function (r, i) {
+      var has = r.score > 0;
+      var sub = r.count
+        ? r.count + (r.count === 1 ? ' fish' : ' fish') + (r.best ? ', biggest ' + fmtFull(r.best.w, 'lb') : r.longest ? ', longest ' + fmtFull(r.longest.l, 'in') : '') + (r.total && r.count > 1 ? ', total ' + fmtFull(r.total, 'lb') : '')
+        : 'No catches yet';
+      return h('li', { class: (i === 0 && has ? 'lead' : '') + (has ? '' : ' none') }, [
+        h('div', { class: 'rank num', text: has ? String(i + 1) : '–' }),
+        h('div', { class: 'who' }, [
+          h('div', { class: 'n', text: r.c.name }),
+          h('div', { class: 'small muted num' }, [sub, locked ? null : ' · ', locked ? null : h('button', { class: 'rm', type: 'button', text: 'Remove', 'aria-label': 'Remove ' + r.c.name, onclick: function () { removeContestant(r.c); } })])
+        ]),
+        h('div', { class: 'score num' }, [has ? fmt(r.score, unit) : '0', h('small', { text: unit })]),
+        h('div', { class: 'bar' }, [h('i', { style: 'width:' + (max > 0 ? Math.max(0, Math.round(r.score / max * 100)) : 0) + '%' })])
+      ]);
+    }));
+    return h('section', { class: 'panel' }, [
+      h('div', { class: 'panel-head' }, [
+        h('h2', { text: state.ended ? 'Final standings' : 'Leaderboard' }),
+        h('span', { class: 'small muted', text: 'Ties go to the earlier catch' })
+      ]),
+      rows.length ? list : h('p', { class: 'muted', text: 'Add contestants to start the leaderboard.' })
+    ]);
+  }
+  function viewCatchForm() {
+    var saved = recall('cid');
+    var needs = RULES[state.rule].needs;
+    var opts = [h('option', { value: '', text: 'Choose a contestant' })].concat(state.contestants.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (c) {
+      return h('option', { value: String(c.id), text: c.name, selected: saved === String(c.id) });
+    }));
+    return h('section', { class: 'panel' }, [
+      h('h2', { text: 'Log a catch' }),
+      h('form', { onsubmit: addCatch, novalidate: true }, [
+        h('label', { for: 'catch-contestant' }, ['Contestant', h('select', { id: 'catch-contestant' }, opts)]),
+        h('label', { for: 'catch-species' }, ['Species', h('input', { id: 'catch-species', type: 'text', maxlength: '40', placeholder: 'Largemouth bass', list: 'species-list', autocomplete: 'off' })]),
+        h('datalist', { id: 'species-list' }, ['Largemouth bass', 'Spotted bass', 'Striped bass', 'Bluegill', 'Black crappie', 'Channel catfish', 'Rainbow trout', 'Walleye'].map(function (s) { return h('option', { value: s }); })),
+        h('div', { class: 'row' }, [
+          h('label', { for: 'catch-weight' }, ['Weight (lb), optional', h('input', { id: 'catch-weight', type: 'number', inputmode: 'decimal', min: '0', step: '0.01', placeholder: '3.25' })]),
+          h('label', { for: 'catch-length' }, ['Length (in), optional', h('input', { id: 'catch-length', type: 'number', inputmode: 'decimal', min: '0', step: '0.01', placeholder: '17.5' })])
+        ]),
+        h('p', { class: 'small muted', text: needs === 'w' ? 'No scale? Enter the length only. The fish is logged, but it only scores when the contest is scored by longest fish or most fish.' : needs === 'l' ? 'Scored by length. A fish logged with weight only will not score.' : 'Every fish counts. Weight and length are both optional.' }),
+        formError.fish ? h('p', { class: 'err', role: 'alert', text: formError.fish }) : null,
+        h('button', { class: 'btn', type: 'submit', text: 'Add catch', disabled: !state.contestants.length })
+      ])
+    ]);
+  }
+  function viewContestantForm() {
+    return h('section', { class: 'panel' }, [
+      h('h2', { text: 'Add a contestant' }),
+      h('form', { onsubmit: addContestant, novalidate: true }, [
+        h('label', { for: 'contestant-name' }, ['Name', h('input', { id: 'contestant-name', type: 'text', maxlength: '60', autocomplete: 'off' })]),
+        formError.contestant ? h('p', { class: 'err', role: 'alert', text: formError.contestant }) : null,
+        h('button', { class: 'btn ghost', type: 'submit', text: 'Add contestant' })
+      ])
+    ]);
+  }
+  function viewUnlock() {
+    return h('section', { class: 'panel' }, [
+      h('h2', { text: 'Running the contest?' }),
+      h('p', { class: 'small muted', text: 'This page updates on its own every few seconds. To add contestants and catches, enter the PIN chosen by whoever created this contest.' }),
+      h('form', { onsubmit: unlock, novalidate: true }, [
+        h('label', { for: 'pin-input' }, ['Contest PIN', h('input', { id: 'pin-input', type: 'password', autocomplete: 'off' })]),
+        pinError ? h('p', { class: 'err', role: 'alert', text: pinError }) : null,
+        h('button', { class: 'btn', type: 'submit', text: 'Unlock editing' })
+      ])
+    ]);
+  }
+  function viewManager() {
+    var del = h('button', { class: 'rm', type: 'button', text: 'Delete this contest', onclick: removeContest });
+    if (state.ended) {
+      return h('section', { class: 'panel' }, [
+        h('h2', { text: 'Contest manager' }),
+        h('p', { class: 'small muted', text: 'Ended at ' + timeOf(state.ended.at) + '. Entries are locked. The results stay on the contest list.' }),
+        h('div', { class: 'actions' }, [
+          h('button', { class: 'btn ghost', type: 'button', text: 'Reopen', onclick: function () {
+            ask('Reopen the competition?', 'The winner announcement comes down and entries unlock.', 'Reopen', false, function () { push({ 'meta/endedAt': null }); });
+          } }),
+          h('a', { class: 'btn', href: '#', text: 'Create another' })
+        ]),
+        del
+      ]);
+    }
+    var nameInput = h('input', { id: 'comp-name', type: 'text', maxlength: '60', value: state.name });
+    var ruleSel = h('select', { id: 'comp-rule', onchange: function () { push({ 'meta/rule': ruleSel.value }); } },
+      Object.keys(RULES).map(function (k) { return h('option', { value: k, text: RULES[k].label, selected: k === state.rule }); }));
+    return h('section', { class: 'panel' }, [
+      h('h2', { text: 'Contest manager' }),
+      h('form', { onsubmit: function (e) {
+        e.preventDefault();
+        var v = nameInput.value.trim().replace(/\s+/g, ' ').slice(0, 60);
+        if (v && v !== state.name) push({ 'meta/name': v });
+      } }, [
+        h('label', { for: 'comp-name' }, ['Competition name', nameInput]),
+        h('button', { class: 'btn ghost', type: 'submit', text: 'Save name' })
+      ]),
+      h('label', { for: 'comp-rule' }, ['Scoring', ruleSel]),
+      viewPinForm(),
+      h('button', { class: 'btn stop', type: 'button', text: 'End competition', onclick: endCompetition }),
+      del
+    ]);
+  }
+  function viewHome() {
+    var when = function (t) {
+      try { return t ? new Date(t).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' }) : ''; } catch (e) { return ''; }
+    };
+    var rows = list.map(function (c) {
+      return h('li', null, [
+        h('div', { class: 'who' }, [
+          h('div', { class: 'n', text: c.name }),
+          h('div', { class: 'small muted num', text: (c.ended ? 'Ended ' + when(c.ended.at) : 'Started ' + when(c.created)) + ', ' + RULES[c.rule].label.toLowerCase() })
+        ]),
+        h('div', { class: 'actions' }, [
+          h('span', { class: 'pill ' + (c.ended ? 'ended' : 'live'), text: c.ended ? 'Final' : 'Live' }),
+          h('a', { class: 'btn ghost', href: '#c-' + c.id, text: c.ended ? 'Results' : 'Follow', 'aria-label': (c.ended ? 'Results of ' : 'Follow ') + c.name })
+        ])
+      ]);
+    });
+    return [
+      offline ? h('div', { class: 'notice' }, [h('span', { text: 'Cannot reach the contest database. Check your connection.' })]) : null,
+      h('div', { class: 'grid' }, [
+        h('section', { class: 'panel' }, [
+          h('h2', { text: 'Contests' }),
+          rows.length ? h('ul', { class: 'past' }, rows) : h('p', { class: 'muted', text: loaded ? 'No contests yet. Yours can be the first.' : 'Loading contests.' })
+        ]),
+        h('section', { class: 'panel' }, [
+          h('h2', { text: 'Create a contest' }),
+          h('form', { onsubmit: createContest, novalidate: true }, [
+            h('label', { for: 'new-name' }, ['Contest name', h('input', { id: 'new-name', type: 'text', maxlength: '60', autocomplete: 'off' })]),
+            h('label', { for: 'new-rule' }, ['Scoring', h('select', { id: 'new-rule' }, Object.keys(RULES).map(function (k) { return h('option', { value: k, text: RULES[k].label }); }))]),
+            h('label', { for: 'new-pin' }, ['Contest PIN', h('input', { id: 'new-pin', type: 'text', maxlength: '40', autocomplete: 'off' })]),
+            h('p', { class: 'small muted', text: 'You need this PIN to add contestants and catches and to end the contest. Share it only with people helping you run it. It cannot be recovered if you forget it.' }),
+            formError.create ? h('p', { class: 'err', role: 'alert', text: formError.create }) : null,
+            h('button', { class: 'btn', type: 'submit', text: 'Create contest' })
+          ])
+        ])
+      ])
+    ];
+  }
+  function downloadCsv() {
+    var q = function (v) {
+      var t = String(v == null ? '' : v);
+      if (/^[=+\-@]/.test(t)) t = "'" + t;
+      return '"' + t.replace(/"/g, '""') + '"';
+    };
+    var lines = [['Time', 'Contestant', 'Species', 'Weight (lb)', 'Length (in)'].map(q).join(',')];
+    state.catches.slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (x) {
+      lines.push([new Date(x.t).toLocaleString(), nameOf(x.cid), x.species, x.w, x.l].map(q).join(','));
+    });
+    var a = h('a', { href: URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' })), download: 'catch-log.csv' });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  function viewPhotos() {
+    var id = state.id, list = photosBy[id] || [], can = !!pin;
+    if (!list.length && !can) return null;
+    var input = h('input', { id: 'photo-input', type: 'file', accept: 'image/*', multiple: true, disabled: !!busy, onchange: function () { addPhotos(input.files, id, list.length); } });
+    return h('section', { class: 'panel' }, [
+      h('div', { class: 'panel-head' }, [h('h2', { text: 'Contest photos' }), h('span', { class: 'small muted num', text: list.length + ' of ' + MAX_PHOTOS })]),
+      list.length ? h('div', { class: 'photos' }, list.map(function (p) {
+        return h('figure', null, [
+          h('button', { class: 'thumb', type: 'button', 'aria-label': 'Open photo', onclick: function () { openPhoto(p); } }, [h('img', { src: p.d, alt: 'Contest photo' })]),
+          can ? h('button', { class: 'rm', type: 'button', text: 'Delete', onclick: function () { removePhoto(id, p); } }) : null
+        ]);
+      })) : h('p', { class: 'muted', text: 'No photos yet.' }),
+      can ? h('label', { for: 'photo-input' }, [busy || 'Add photos. They are shrunk before upload.', input]) : null
+    ]);
+  }
+  function viewLog() {
+    var locked = !!state.ended || !pin;
+    var rows = state.catches.slice().sort(function (a, b) { return b.t - a.t; });
+    return h('section', { class: 'panel' }, [
+      h('div', { class: 'panel-head' }, [h('h2', { text: 'Catch log' }), rows.length ? h('button', { class: 'rm', type: 'button', text: 'Download CSV', onclick: downloadCsv }) : h('span', { class: 'small muted', text: 'Newest first' })]),
+      rows.length ? h('div', { class: 'scroll' }, [h('table', { class: 'num' }, [
+        h('thead', null, [h('tr', null, [
+          h('th', { text: 'Time' }), h('th', { text: 'Contestant' }), h('th', { text: 'Species' }),
+          h('th', { class: 'r', text: 'Weight' }), h('th', { class: 'r', text: 'Length' }), h('th', { class: 'r', text: locked ? '' : 'Edit' })
+        ])]),
+        h('tbody', null, rows.map(function (x) {
+          return h('tr', null, [
+            h('td', { text: timeOf(x.t) }),
+            h('td', { text: nameOf(x.cid) }),
+            h('td', { text: x.species }),
+            h('td', { class: 'r', text: x.w ? fmtFull(x.w, 'lb') : '–' }),
+            h('td', { class: 'r', text: x.l ? fmtFull(x.l, 'in') : '–' }),
+            h('td', { class: 'r' }, [locked ? null : h('button', { class: 'rm', type: 'button', text: 'Delete', 'aria-label': 'Delete catch by ' + nameOf(x.cid), onclick: function () { removeCatch(x); } })])
+          ]);
+        }))
+      ])]) : h('p', { class: 'muted', text: 'No catches logged yet.' })
+    ]);
+  }
+
+  function heroText(title, lede) {
+    return h('div', { class: 'hero-body' }, [h('div', null, [h('h1', { text: title }), lede ? h('p', { class: 'lede', text: lede }) : null])]);
+  }
+  function render() {
+    var kids = [], ended = false, top;
+    if (!DB) {
+      top = heroText('Fishing contests, scored live');
+      kids = [h('div', { class: 'notice' }, [h('span', { text: 'This site is not connected to a database yet. Open index.html in a text editor and paste your Firebase database URL into DATABASE_URL near the top of the script.' })])];
+    } else if (!cid) {
+      top = heroText('Fishing contests, scored live', 'Follow a leaderboard as the catches come in, or set up your own contest in a minute.');
+      kids = viewHome();
+    } else if (missing) {
+      top = heroText('Contest not found', 'It may have been deleted. Every other contest is on the home page.');
+    } else {
+      var rows = standings(state);
+      ended = !!state.ended;
+      top = viewMasthead();
+      if (offline) kids.push(h('div', { class: 'notice' }, [h('span', { text: loaded ? 'Cannot reach the contest database. Showing the last results received and retrying.' : 'Cannot reach the contest database. Check your connection.' })]));
+      else if (!loaded) kids.push(h('div', { class: 'notice' }, [h('span', { text: 'Loading the contest.' })]));
+      if (ended) { kids.push(viewWinner(rows)); kids.push(viewStats(rows)); }
+      kids.push(h('div', { class: 'grid' }, [
+        viewBoard(rows),
+        h('div', { class: 'stack' }, !pin ? [viewUnlock()] : (ended ? [viewManager()] : [viewCatchForm(), viewContestantForm(), viewManager()]).concat([h('button', { class: 'rm', type: 'button', text: 'Lock editing on this device', onclick: function () { lock(); render(); } })]))
+      ]));
+      kids.push(viewPhotos());
+      kids.push(viewLog());
+    }
+    var keep = {}, focusId = document.activeElement && document.activeElement.id;
+    Array.prototype.forEach.call(root.querySelectorAll('input[id]:not([type=file]), select[id]'), function (el) { keep[el.id] = el.value; });
+    root.replaceChildren(viewHero(top), h('main', { class: 'wrap' }, kids.filter(Boolean)), h('footer', { class: 'foot', text: DB ? 'Results refresh on their own every few seconds.' : '' }));
+    Object.keys(keep).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || ((id === 'comp-rule' || id === 'comp-name') && id !== focusId)) return;
+      el.value = keep[id];
+    });
+    if (focusId) { var f = document.getElementById(focusId); if (f && root.contains(f)) f.focus(); }
+    document.title = cid && !missing && loaded ? state.name : 'Fishing Competitions';
+    if (ended) confetti();
+  }
+
+  /* ---------- winner confetti ---------- */
+  var confettiDone = false;
+  function confetti() {
+    var cv = document.getElementById('confetti');
+    if (!cv || confettiDone) return;
+    confettiDone = true;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var ctx = cv.getContext('2d');
+    var w = cv.width = cv.offsetWidth, hgt = cv.height = cv.offsetHeight;
+    var css = getComputedStyle(document.documentElement);
+    var colors = ['--gold', '--water', '--bobber'].map(function (v) { return css.getPropertyValue(v).trim(); });
+    var bits = [];
+    for (var i = 0; i < 90; i++) bits.push({ x: Math.random() * w, y: -Math.random() * hgt, s: 4 + Math.random() * 5, v: 1.2 + Math.random() * 2.4, d: Math.random() * 6.28, c: colors[i % 3] });
+    var start = null;
+    function frame(ts) {
+      var live = document.getElementById('confetti');
+      if (live !== cv) return;
+      if (start === null) start = ts;
+      var age = ts - start;
+      ctx.clearRect(0, 0, w, hgt);
+      if (age > 5000) return;
+      ctx.globalAlpha = age > 4000 ? (5000 - age) / 1000 : 1;
+      bits.forEach(function (b) {
+        b.y += b.v; b.d += 0.05;
+        if (b.y > hgt + 10) b.y = -10;
+        ctx.fillStyle = b.c;
+        ctx.fillRect(b.x + Math.sin(b.d) * 12, b.y, b.s, b.s * 0.6);
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- start ---------- */
+  window.addEventListener('hashchange', route);
+  route();
+  setInterval(function () { if (!document.hidden) refresh(); }, 4000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+})();
+</script>
+</body>
+</html>
